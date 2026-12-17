@@ -1,0 +1,104 @@
+/* ==========================================================================
+   Santa sleigh: styles
+   Usage: <div class="santa"></div>  (santa.js draws him inside)
+   No background, so he sits on top of whatever is behind him.
+   ========================================================================== */
+
+/* Optional wrapper that centers Santa inside any container */
+.santa-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* The div you place anywhere. Responsive: scales with the screen width,
+   never smaller than 200px or larger than 420px. Adjust the three numbers
+   in clamp(min, preferred, max) to taste. */
+.santa {
+  display: inline-block;
+  width: clamp(200px, 70vw, 420px);
+  max-width: 100%;
+  line-height: 0;
+  background: none;
+  pointer-events: none;
+}
+
+.santa svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* gentle up/down float of the whole team */
+.santa-float {
+  animation: santa-float 2.4s ease-in-out infinite;
+}
+
+/* each reindeer bobs while galloping */
+.santa-deer {
+  animation: santa-bob .6s ease-in-out infinite;
+}
+
+/* legs swing from the hip */
+.santa-leg {
+  stroke: #6b4423;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: santa-gallop .6s ease-in-out infinite;
+}
+.santa-leg.b {
+  animation-delay: -.3s;
+}
+
+/* Rudolph's glowing nose */
+.santa-nose {
+  fill: #ff2d2d;
+  animation: santa-glow 1s ease-in-out infinite;
+}
+
+/* Optional: add class "fly" (<div class="santa fly">) to make him cross
+   his parent from left to right on a loop. The parent needs
+   position: relative and overflow: hidden. */
+.santa.fly {
+  position: absolute;
+  left: -110%;
+  top: 12px;
+  animation: santa-fly 14s linear infinite;
+}
+
+@keyframes santa-fly {
+  from { left: -110%; }
+  to   { left: 100%; }
+}
+@keyframes santa-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+@keyframes santa-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+@keyframes santa-gallop {
+  0%, 100% { transform: rotate(28deg); }
+  50%      { transform: rotate(-28deg); }
+}
+@keyframes santa-glow {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: .45; }
+}
+
+/* Less motion for people who turn animations off in their system settings.
+   If Santa looks frozen, that setting is probably on. Add the class
+   "always-animate" (<div class="santa always-animate">) to ignore it. */
+@media (prefers-reduced-motion: reduce) {
+  .santa:not(.always-animate) .santa-float,
+  .santa:not(.always-animate) .santa-deer,
+  .santa:not(.always-animate) .santa-leg,
+  .santa:not(.always-animate) .santa-nose,
+  .santa.fly:not(.always-animate) { animation: none; }
+  .santa.fly:not(.always-animate) { left: 0; }
+}
