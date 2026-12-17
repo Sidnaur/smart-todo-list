@@ -18,17 +18,11 @@ const DAY = 864e5;
 const PROFILES = {
   planner: {
     name: 'Structured Planner',
-    goal: 'Finish work on time through a clear schedule.',
-    habits: 'Plans ahead, works from deadlines and reminders.',
-    needs: 'Deadlines, priorities, and timely reminders. Struggles when tasks pile up near a due date.',
-    help: 'Priority suggestions from deadlines, scheduled reminders, an overdue report.'
+    description: 'See deadlines in order, with priority suggestions and reminders.'
   },
   adapter: {
     name: 'Flexible Adapter',
-    goal: 'Make steady progress without rigid schedules.',
-    habits: 'Picks tasks by mood and free time, often postpones tasks.',
-    needs: 'Tasks sized to the time available. Struggles with big tasks that keep getting delayed.',
-    help: '"Fits your free time" suggestions, help splitting stale tasks, a weekly pattern view.'
+    description: 'Find tasks that fit your free time and get short first steps for delayed work.'
   }
 };
 
@@ -53,6 +47,8 @@ function load() {
 }
 
 function save() {
+  resetPlan();
+  openMod = null;
   try {
     localStorage.setItem(KEY, JSON.stringify(S));
   } catch (e) {}
@@ -92,8 +88,8 @@ function rel(ms) {
    ========================================================================== */
 function setUser(u) {
   S.user = u;
-  editId = null;
-  openMod = null;
+  resetEditor();
+  $('planTask').value = '';
   save();
   render();
 }
@@ -105,9 +101,15 @@ $('ba').onclick = () => setUser('adapter');
 /* ==========================================================================
    CRUD
    ========================================================================== */
-$('form').addEventListener('submit', () => {});
+function resetEditor() {
+  editId = null;
+  $('form').reset();
+  $('mins').disabled = false;
+  $('err').textContent = '';
+}
 
-$('save').onclick = () => {
+$('form').onsubmit = event => {
+  event.preventDefault();
   const title = $('title').value.trim();
   const due = $('due').value;
 
@@ -119,13 +121,17 @@ $('save').onclick = () => {
     $('err').textContent = 'Planners need a deadline. Pick a date and time.';
     return;
   }
+  if (!$('mins').value || !$('mins').checkValidity()) {
+    $('err').textContent = 'Enter 1 to 600 whole minutes.';
+    return;
+  }
   $('err').textContent = '';
 
   const d = D();
   const f = {
     title,
     due,
-    mins: +$('mins').value || 30,
+    mins: Number($('mins').value),
     pri: isP() ? $('pri').value : 'normal'
   };
 
@@ -144,24 +150,25 @@ $('save').onclick = () => {
     });
   }
 
-  $('form').reset();
-  $('mins').value = 30;
+  resetEditor();
   save();
   render();
 };
 
 $('cancel').onclick = () => {
-  editId = null;
-  $('form').reset();
+  resetEditor();
   render();
 };
 
 function edit(id) {
+  resetPlan();
   const t = D().tasks.find(x => x.id === id);
   editId = id;
   $('title').value = t.title;
   $('due').value = t.due;
   $('mins').value = t.mins;
+  $('mins').disabled = Boolean(t.steps);
+  $('err').textContent = t.steps ? 'Remove the steps to change the total duration.' : '';
   $('pri').value = t.pri;
   render();
   $('title').focus();
@@ -169,6 +176,7 @@ function edit(id) {
 
 function del(id) {
   if (!confirm('Delete this task?')) return;
+  if (editId === id) resetEditor();
   const d = D();
   d.tasks = d.tasks.filter(t => t.id !== id);
   save();
@@ -178,6 +186,7 @@ function del(id) {
 function toggle(id) {
   const t = D().tasks.find(x => x.id === id);
   t.done = !t.done;
+  if (t.steps) t.steps.forEach(step => { step.done = t.done; });
   t.doneAt = t.done ? Date.now() : null;
   t.pinned = false;
   save();
@@ -263,7 +272,7 @@ function suggestions() {
       key: 'rem-' + t.id,
       tid: t.id,
       text: `Remind you 2 hours before "${t.title}" is due?`,
-      why: 'You work from deadlines, so an early reminder helps you schedule.',
+      why: 'A reminder gives you time to finish before the deadline.',
       mod: { type: 'number', val: 2, unit: 'hours before' },
       apply: v => { t.remind = +v; },
       label: v => `reminder ${v} h before "${t.title}"`
@@ -274,33 +283,34 @@ function suggestions() {
 
     // Adapter: suggest a task that fits the free time
     const fit = p
-      .filter(t => t.mins <= av && !t.pinned)
-      .sort((a, b) => morning ? b.mins - a.mins : a.mins - b.mins);
+      .filter(t => remainingMinutes(t) <= av && !t.pinned)
+      .sort((a, b) => (morning ? -1 : 1) * (remainingMinutes(a) - remainingMinutes(b)));
 
     if (fit.length) {
       const t = fit[0];
       out.push({
         key: `fit-${t.id}-${av}`,
         tid: t.id,
-        text: `With ${av} min free, try "${t.title}" (${t.mins} min).`,
+        text: `With ${av} min free, try "${t.title}" (${remainingMinutes(t)} min).`,
         why: morning
-          ? 'Mornings suit longer tasks, so this is the biggest one that fits.'
-          : 'Later in the day, quick tasks fit best.',
-        mod: { type: 'select', opts: fit.map(x => [x.id, `${x.title} (${x.mins} min)`]), val: t.id },
+          ? 'Longest task that fits your free time.'
+          : 'Shortest task that fits your free time.',
+        mod: { type: 'select', opts: fit.map(x => [x.id, `${x.title} (${remainingMinutes(x)} min)`]), val: t.id },
         apply: v => { const x = d.tasks.find(y => y.id == v); x.pinned = true; },
         label: v => `chose "${d.tasks.find(y => y.id == v).title}" to do now`
       });
     }
 
-    // Adapter: suggest shrinking stale tasks
-    p.filter(t => Date.now() - t.created >= 2 * DAY && t.mins > 20).forEach(t => out.push({
+    // Keep the remaining work when the user chooses a short first step.
+    const startMinutes = Math.min(15, av);
+    p.filter(t => !t.steps && now - t.created >= 2 * DAY && t.mins > 20).forEach(t => out.push({
       key: 'split-' + t.id,
       tid: t.id,
-      text: `"${t.title}" has been waiting ${Math.floor((Date.now() - t.created) / DAY)} days. Shrink it to a 15-minute first step?`,
-      why: 'Tasks left unfinished for days are easier to start when smaller.',
-      mod: { type: 'number', val: 15, unit: 'minutes' },
-      apply: v => { t.mins = +v; },
-      label: v => `shrunk "${t.title}" to ${v} min`
+      text: `Start "${t.title}" with a ${startMinutes}-minute step?`,
+      why: 'A short first step can make it easier to start.',
+      mod: { type: 'number', val: startMinutes, max: t.mins - 1, unit: 'minutes' },
+      apply: v => { t.steps = firstStep(t, Number(v)); },
+      label: v => `first step for "${t.title}" set to ${v} min`
     }));
   }
 
@@ -320,7 +330,14 @@ function act(i, kind) {
   }
 
   if (kind === 'accept' || kind === 'apply') {
+    if (editId === s.tid) return alert('Save or cancel your edit first.');
     const v = kind === 'apply' ? $('modv' + i).value : s.mod.val;
+    if (s.mod.type === 'number') {
+      const max = s.mod.max ?? 8760;
+      if (!Number.isInteger(+v) || +v < 1 || +v > max) {
+        return alert('Enter a whole number from 1 to ' + max + '.');
+      }
+    }
     s.apply(v);
     d.log.push({
       a: kind === 'apply' ? 'modified' : 'accepted',
@@ -352,7 +369,7 @@ function taskHtml(t) {
     (t.remind != null && !t.done ? `<span class="tag">Reminder ${t.remind} h before</span>` : '');
 
   return `<div class="task ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggle(${t.id})" aria-label="Mark ${esc(t.title)} complete">
-  <div class="body"><div class="t">${esc(t.title)}</div><div class="meta">${tags}${t.due?'Due '+fmt(t.due)+' · ':''}${isP()?'':t.mins+' min'}</div></div>
+  <div class="body"><div class="t">${esc(t.title)}</div><div class="meta">${tags}${t.due?'Due '+fmt(t.due)+' · ':''}${t.done ? t.mins : remainingMinutes(t)} min${t.steps && !t.done ? ' left' : ''}</div>${stepList(t)}</div>
   <div class="acts"><button onclick="edit(${t.id})">Edit</button><button class="danger" onclick="del(${t.id})">Delete</button></div></div>`;
 }
 
@@ -360,7 +377,7 @@ function renderSugs() {
   cur = suggestions();
 
   if (!cur.length) {
-    $('sugs').innerHTML = '<p class="empty">No suggestions right now. Nothing changes unless you decide it should.</p>';
+    $('sugs').innerHTML = $('planning').hidden ? '<p class="empty">No suggestions yet.</p>' : '';
     return;
   }
 
@@ -384,7 +401,7 @@ function renderSummary() {
   const doneToday = d.tasks.filter(t => t.done && sameDay(t.doneAt, n));
   const p = d.tasks.filter(t => !t.done);
   const over = p.filter(t => dueMs(t) && dueMs(t) < n).length;
-  const left = p.reduce((a, t) => a + t.mins, 0);
+  const left = p.reduce((a, t) => a + remainingMinutes(t), 0);
 
   // Stat tiles
   let h =
@@ -420,9 +437,8 @@ function renderSummary() {
   // Decision log
   const c = k => d.log.filter(x => x.a === k).length;
 
-  h += `<p class="meta"><b>Your decisions on suggestions:</b> ${c('accepted')} accepted, ${c('modified')} modified, ${c('rejected')} rejected.</p>`;
-
   if (d.log.length) {
+    h += `<p class="meta"><b>Suggestion history</b> · ${c('accepted')} accepted, ${c('modified')} modified, ${c('rejected')} rejected.</p>`;
     h += `<ul class="log">${d.log.slice(-4).reverse().map(x => `<li>${x.a}: ${esc(x.t)}</li>`).join('')}</ul>`;
   }
 
@@ -438,10 +454,9 @@ function render() {
   $('bp').setAttribute('aria-pressed', pl);
   $('ba').setAttribute('aria-pressed', !pl);
 
-  $('profile').innerHTML = `<h2>${pr.name}</h2><p class="meta" style="margin:0"><b>Goal:</b> ${pr.goal}<br><b>Habits:</b> ${pr.habits}<br><b>Needs:</b> ${pr.needs}<br><b>Assistance:</b> ${pr.help}</p>`;
+  $('profile').innerHTML = `<h2>${pr.name}</h2><p class="meta" style="margin:0">${pr.description}</p>`;
 
   $('dueL').textContent = pl ? 'Deadline (required)' : 'Deadline (optional)';
-  $('minsW').hidden = pl;
   $('priW').hidden = !pl;
   $('avail').hidden = pl;
   if (!pl) $('availMin').value = d.avail;
@@ -469,7 +484,7 @@ function render() {
 
   $('pending').innerHTML = p.length
     ? p.map(taskHtml).join('')
-    : '<p class="empty">No pending tasks. Add one above or load sample tasks.</p>';
+    : '<p class="empty">No pending tasks.</p>';
 
   // Completed tasks, newest first
   const c = d.tasks.filter(t => t.done).sort((a, b) => b.doneAt - a.doneAt);
@@ -478,6 +493,7 @@ function render() {
     ? c.map(taskHtml).join('')
     : '<p class="empty">Nothing completed yet.</p>';
 
+  renderPlanChoices();
   renderSugs();
   renderSummary();
 }
@@ -487,13 +503,19 @@ function render() {
    Init
    ========================================================================== */
 $('availMin').onchange = e => {
-  D().avail = Math.max(5, +e.target.value || 30);
+  if (!e.target.value || !e.target.checkValidity()) {
+    e.target.reportValidity();
+    e.target.value = D().avail;
+    return;
+  }
+  D().avail = Number(e.target.value);
   save();
   render();
 };
 
 setInterval(() => {
-  if (!document.activeElement || document.activeElement.tagName === 'BODY') render();
+  if (openMod === null && (!document.activeElement || document.activeElement.tagName === 'BODY')) render();
 }, 6e4);
 
+initPlanning();
 render();

@@ -246,6 +246,8 @@ select:focus-visible {
 
 .task .body {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .task .t {
@@ -312,12 +314,52 @@ body.adapter .task.done {
    Suggestions and banner
    ========================================================================== */
 .sug {
+  overflow-wrap: anywhere;
   border: 1px solid var(--line);
   border-left: 4px solid var(--acc);
   border-radius: var(--r);
   padding: 13px;
   margin-bottom: 12px;
   background: var(--acc-soft);
+}
+
+#planning {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+
+#planTask {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#proposal ol {
+  padding-left: 20px;
+}
+
+.step-edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px;
+  gap: 8px;
+}
+
+.step-edit input {
+  min-width: 0;
+}
+
+.task .step {
+  display: flex;
+  gap: 6px;
+  color: var(--ink);
+}
+
+.step input:checked + span {
+  color: var(--mute);
+  text-decoration: line-through;
+}
+
+main > div {
+  min-width: 0;
 }
 
 .sug p {

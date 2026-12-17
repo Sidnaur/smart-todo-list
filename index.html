@@ -11,7 +11,7 @@
 <header class="box">
   <div>
     <h1>Smart To-Do List</h1>
-    <p class="sub">One app, two user models. Switch the user type to see how suggestions, sorting, reminders, and the summary change. Every suggestion is optional: you accept, modify, or reject it.</p>
+    <p class="sub">Plan around deadlines or find a task that fits your free time.</p>
     <div class="switch" role="group" aria-label="User type">
       <button id="bp" aria-pressed="true">Structured Planner</button>
       <button id="ba" aria-pressed="false">Flexible Adapter</button>
@@ -95,11 +95,11 @@
     <div id="banner"></div>
     <section>
       <h2 id="formTitle">Add a task</h2>
-      <form id="form" onsubmit="return false">
+      <form id="form">
         <label for="title">Task</label><input id="title" required maxlength="80">
         <div class="row">
           <div><label for="due" id="dueL">Deadline</label><input id="due" type="datetime-local"></div>
-          <div id="minsW"><label for="mins">Time needed (minutes)</label><input id="mins" type="number" min="1" max="600" value="30"></div>
+          <div><label for="mins">Time needed (minutes)</label><input id="mins" type="number" required min="1" max="600" value="30"></div>
           <div id="priW"><label for="pri">Priority</label><select id="pri"><option value="normal">Normal</option><option value="high">High</option></select></div>
         </div>
         <p class="row" style="margin:12px 0 0;gap:8px"><button class="primary" id="save">Add task</button><button id="cancel" type="button" hidden>Cancel edit</button><button id="seed" type="button">Load sample tasks</button></p>
@@ -115,10 +115,22 @@
       <label for="availMin">I have this many minutes free</label>
       <input id="availMin" type="number" min="5" max="480">
     </section>
-    <section><h2>Suggestions for you</h2><div id="sugs"></div></section>
+    <section>
+      <h2>Suggestions</h2>
+      <div id="planning" hidden>
+        <label for="planTask">Break down a task</label>
+        <select id="planTask"></select>
+        <p id="planInfo" class="meta">When enabled, Gemini receives only the selected task’s details, profile and time budget.</p>
+        <button type="button" id="generatePlan">Suggest steps</button>
+        <p id="planStatus" class="meta" role="status"></p>
+        <div id="proposal"></div>
+      </div>
+      <div id="sugs"></div>
+    </section>
     <section><h2 id="sumTitle">Daily summary</h2><div id="summary"></div></section>
   </div>
 </main>
+<script src="planner.js"></script>
 <script src="index.js"></script>
 <script src="./animation/snow.js"></script>
 <script src="./animation/santa.js"></script>

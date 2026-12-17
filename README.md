@@ -1,5 +1,21 @@
 # elective 1 PIT
 
+[User modeling and feature choices](USER-MODELING.md) · [Gemini setup](GEMINI-SETUP.md)
+
+## Run Smart To-Do List
+
+Use Node.js 24. Double-click `Start.cmd` on Windows or run `node server.mjs` from this folder. Open http://127.0.0.1:8790/ and keep the server running. Stop it with Ctrl+C. The app uses browser storage per profile and site address.
+
+### Optional Gemini setup
+
+1. Create a key in [Google AI Studio](https://aistudio.google.com/apikey).
+2. Copy `.env.example` to `.env` beside `server.mjs`. Fill in `GEMINI_API_KEY` after the equals sign and save. Keep `.env` private. You can also supply the key as a server environment variable. The optional `GEMINI_MODEL` setting defaults to `gemini-3.1-flash-lite` for fast task breakdowns.
+3. Refresh the page. Add a task of 2–600 minutes or load sample tasks. Under **Suggestions**, select a task and click **Suggest steps**.
+
+The server sends the selected task's title, duration, deadline, profile and priority or available minutes to Google only when you request a breakdown. The Structured Planner uses urgency and priority. The Flexible Adapter fits the first step into the available minutes. The suggestion identifies its source. Missing credentials, connection issues, quota errors or invalid plans trigger a local breakdown. The server gives Gemini up to eight seconds to respond. Opening the HTML file directly or using a static host enables local rules only.
+
+**Accept** attaches a checklist. **Modify** lets you change the step names and minutes while preserving the total. **Reject** discards the suggestion. Checking every step completes the original task once. Removing the checklist restores the original estimate. Priority suggestions, in-app reminders, time matching and summaries run locally.
+
 ## Members
 
 [![Aaron Adanza](https://img.shields.io/badge/Aaron%20Adanza-Aarongel205-d9534f?style=flat&labelColor=2b2d31)](https://github.com/Aarongel205)
