@@ -1,7 +1,12 @@
-# smart-todo-list
+# elective 1 PIT
 
-Members
-![alt text](image.png)
+## Members
+
+[![Aaron Adanza](https://img.shields.io/badge/Aaron%20Adanza-Aarongel205-d9534f?style=flat&labelColor=2b2d31)](https://github.com/Aarongel205)
+[![Dae Jay Doños](https://img.shields.io/badge/Dae%20Jay%20Do%C3%B1os-DaeJayD-5cb85c?style=flat&labelColor=2b2d31)](https://github.com/DaeJayD)
+[![Niros Val Inojales](https://img.shields.io/badge/Niros%20Val%20Inojales-nirosval-0275d8?style=flat&labelColor=2b2d31)](https://github.com/nirosval)
+[![Franilyn Pailagao](https://img.shields.io/badge/Franilyn%20Pailagao-yzerSAW-7b2cbf?style=flat&labelColor=2b2d31)](https://github.com/yzerSAW)
+[![Cydney Ruelo](https://img.shields.io/badge/Cydney%20Ruelo-Sidnaur-e0a800?style=flat&labelColor=2b2d31)](https://github.com/Sidnaur)
 
 GROUP REFLECTION
 
