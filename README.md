@@ -24,24 +24,36 @@ The server sends the selected task's title, duration, deadline, profile and prio
 [![Franilyn Pailagao](https://img.shields.io/badge/Franilyn%20Pailagao-yzerSAW-7b2cbf?style=flat&labelColor=2b2d31)](https://github.com/yzerSAW)
 [![Cydney Ruelo](https://img.shields.io/badge/Cydney%20Ruelo-Sidnaur-e0a800?style=flat&labelColor=2b2d31)](https://github.com/Sidnaur)
 
-GROUP REFLECTION
+## Group reflection
 
-1. Our application demonstrated user modeling through two user profiles: the Structured Planner and the Flexible Adapter. For the Structured Planner, we displayed deadlines, priority levels, overdue warnings, reminders, and a daily summary. When we loaded the sample tasks, the application showed tasks with due dates and highlighted one overdue task. It suggested marking tasks due within the next day as high priority and reminded the planner before the deadlines.
+### 1. How did we personalize the app for the two user types?
 
-For the Flexible Adapter, the application changed to fit time-based and more flexible work habits. It included a “Time check” feature where users could enter the number of minutes available. It also provided suggestions to choose tasks that fit the available time and offered to reduce unfinished tasks to 15-minute starting steps. This showed how the application adjusted its support based on whether a user preferred fixed schedules or flexible task selection.
+When we loaded the sample tasks in Structured Planner, we saw four pending tasks. “Pay internet bill” was already overdue, and the app suggested raising the priority of “Submit lab report” and “Group meeting slides” because both were due within a day.
 
-2. During our prototype testing, the features were helpful for identifying and organizing tasks. After loading the sample tasks in Structured Planner mode, the application listed four pending tasks and identified “Pay internet bill” as overdue. It also suggested making “Submit lab report” and “Group meeting slides” high priority because their deadlines were approaching. These suggestions helped us quickly recognize tasks that required attention.
+In Flexible Adapter, the first decision was how much time we had. With a short break, replying to emails could be a reasonable choice even if writing an essay was the bigger concern. That example helped us see why sorting everything by deadline would leave out an important part of how students decide what to do next.
 
-In Flexible Adapter mode, the free-time feature allowed us to choose activities based on the time available instead of only looking at deadlines. This could help a user who feels unable to start a large task by beginning with a smaller 15-minute step. However, the suggestions did not complete any tasks automatically. They only helped users decide what to do next, so their usefulness still depended on the user following or modifying the recommendation.
+### 2. Did the AI suggestions help?
 
-3. Users were able to make independent decisions. The application provided Accept, Modify, and Reject options for every suggestion. For example, if the application suggested making a task high priority or changing the reminder time, we could accept the suggestion, change it, or reject it. The task was not changed until we chose one of these actions.
+The part we found most useful was seeing how to get started on a task that wouldn’t fit into one break. In a live Gemini test, we gave the app a 40-minute lab report and set the available time to 15 minutes. Gemini returned three steps. The first took 15 minutes, and the other two added up to 25. The student could start right away and still see how much work was left.
 
-The application could influence which options appeared more noticeable, especially by placing urgent or overdue tasks at the top and explaining why a suggestion was shown. However, it did not prevent us from choosing a different task or ignoring the recommendation. The prototype mainly guided attention and offered possible actions instead of controlling the user’s decisions.
+We also ran into a problem during development. Some requests took so long that the app timed out. We switched to Gemini Flash-Lite, and the last three live tests each took about a second. We kept the local rules as a backup because someone with a short break shouldn’t have to keep retrying just to get a suggestion.
 
-4. Several features supported user autonomy. We could switch between the two user profiles, modify each suggestion, reject suggestions, add or edit tasks, and choose whether to complete them. The application also explained the reason behind each recommendation, such as a deadline, available time, or the length of time a task had remained unfinished. In addition, the summary showed the number of accepted, modified, and rejected suggestions, making our decisions visible.
+Those tests showed that Gemini could produce a plan that fit the time we entered. We’d still need to observe students working through their own assignments to know whether the estimates were realistic or helped them finish sooner.
 
-However, some design decisions limited autonomy. The Flexible Adapter used a fixed time-based rule and did not consider unexpected circumstances, mood, or personal preferences in detail. The Structured Planner also assumed that approaching deadlines should receive more attention, even when a different task might be more important to the user. These rules could only provide general recommendations rather than fully understand the user’s situation.
+### 3. Did the app influence our decisions?
 
-5. User autonomy is important because users should remain responsible for decisions involving their time and priorities. During our testing, the application could identify urgent tasks, but it could not know which task was truly most important based on a user’s personal responsibilities or circumstances. A deadline might be close, but the user could still decide that a different task was more appropriate to finish first.
+Yes. The overdue internet bill stood out as soon as we opened the sample list. Even though we could choose any task, the order and the overdue label drew our attention to the bill first. If we had already arranged to pay it later, working on the lab report might have made more sense.
 
-Maintaining control does not mean ignoring useful AI recommendations. It means allowing AI to provide helpful information while giving the user the final choice. Our prototype showed that AI assistance can be useful for organizing tasks, identifying overdue work, and suggesting smaller starting steps. Even when AI can provide accurate recommendations, users should still be able to accept, modify, or reject them. This makes the system more trustworthy and ensures that users can make decisions that match their own goals and situation.
+That made us think about how much influence a simple label can have. We wanted users to see why a task came up and decide for themselves whether to act on it.
+
+### 4. What helped users stay in control, and what got in the way?
+
+**Modify** gave us a way to keep the useful part of a suggestion. For example, someone might want a reminder for a report but prefer it one hour before submission instead of two. With a Gemini checklist, they can rename a step or move minutes from one step to another. They can also reject the whole suggestion and keep the original task.
+
+One issue we found during testing was that checking off an unrelated task cleared a checklist we were still reviewing. That meant losing a draft without choosing to reject it. We’d like to keep the draft open when the user works on another task.
+
+### 5. Why does user autonomy matter?
+
+We can enter a deadline and a time estimate, but those two details leave out a lot. A group presentation might be due tomorrow, for example, and we might still be waiting for a classmate to send their part. A suggestion to finish the slides right away would be difficult to follow.
+
+For us, staying in control means being able to use the parts of a plan that make sense, change our minds and come back to the rest later. That matters even when Gemini gives a reasonable answer on the first try. The student knows what’s happening in their group and has to decide what they can actually do next.

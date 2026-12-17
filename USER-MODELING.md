@@ -1,52 +1,38 @@
 # Smart To-Do List | User modeling
 
-Two students can have the same report to write and need different help. One wants to know what to finish before tomorrow’s deadline. The other has 15 minutes between classes and wants to know what they can start now. We designed the two profiles around those decisions.
+When we planned the app, we started with two questions a student might ask after class. “What’s due first?” became the basis for the Structured Planner. “What can I finish before my next class?” became the basis for the Flexible Adapter.
 
-Users choose **Structured Planner** or **Flexible Adapter** in the header. Each profile has its own task list and suggestion history in the browser. Switching profiles changes the active list, so enter the same task in both profiles to compare their behavior.
+We let users choose a profile because the same student might ask either question depending on the day. In this prototype, each profile keeps a separate task list and suggestion history in the browser.
 
 ## Structured Planner
 
-The planner wants to meet deadlines and avoid last-minute conflicts. They usually enter due dates in advance, review their schedule and set priorities. When several tasks are due together, they can miss a deadline or spend too much time deciding what to do first.
+We had in mind a student who writes down deadlines as soon as an instructor announces them. They like to plan ahead and check what’s coming up before deciding what to work on. That gets harder when several subjects have requirements due in the same week.
 
-They prefer a chronological list, clear warnings and reminders they can adjust.
+For this student, we made the deadline a required field. The earliest deadline appears first, and the daily summary shows the next one coming up and how many tasks are overdue. That way, the student can check what needs attention without opening each task.
 
-| Design choice | Why it helps |
-| --- | --- |
-| Require a deadline and sort pending tasks by due date | The planner can see which commitment comes first without checking each task individually. |
-| Suggest high priority for overdue tasks and those due within 24 hours | A deadline can draw attention to a task while the planner decides how important it is. |
-| Offer a reminder two hours before a future deadline | The planner can accept the lead time, change it or decline. Reminders appear in the app while it is open. |
-| Show the next deadline and overdue count in the daily summary | The planner can review missed commitments and see what comes next. |
+We also wanted to give them some say in how early they get a reminder. Two hours might be enough to upload a finished report, but it’s a short time to prepare a presentation. The app suggests two hours and lets the student change that interval or skip the reminder. Reminders appear while the app is open.
+
+If a task is overdue or due within 24 hours, the app can suggest raising its priority. The student decides whether it’s important enough to mark as high priority.
 
 ## Flexible Adapter
 
-The adapter wants to make steady progress around a changing schedule. They often choose work based on how much time they have and postpone large tasks when they cannot finish them in one sitting.
+For this profile, we pictured a student whose free time changes from day to day. They might have a long break on Monday and only a few minutes between classes on Tuesday. They want to make progress whenever they can, but they may keep putting off a long assignment if they feel they need to finish it in one sitting.
 
-They prefer to enter a time estimate, adjust their available minutes and choose a manageable next action.
+We made deadlines optional and gave the student a place to enter how much time they have. The app compares that with the time left on each task. In the morning, it suggests the longest task that fits. Later in the day, it suggests the shortest one. We made that choice as a starting point. A student who prefers doing their hardest work at night can pick a different task.
 
-| Design choice | Why it helps |
-| --- | --- |
-| Make deadlines optional and ask how many minutes are free | The adapter can record work before knowing exactly when to do it. |
-| Recommend a task that fits the available time | The app suggests the longest fitting task in the morning and the shortest later in the day. The user can choose another fitting task. |
-| Offer a short first step for tasks over 20 minutes that have waited at least two days | The user can start with up to 15 minutes, or less if time is limited. The checklist keeps the remaining work visible. |
-| Show minutes remaining and a seven-day completion chart | The adapter can judge the workload and see progress across days with different schedules. |
+If a task takes more than 20 minutes and has been waiting for at least two days, the app can suggest starting with 15 minutes or less. The rest stays on the checklist. We included a seven-day chart because a student with an uneven schedule may find it more useful to look back over a week than to judge their progress by one quiet day.
 
-## One task in both profiles
+## How the same assignment looks in each profile
 
-Consider a 60-minute lab report due tomorrow at 9 a.m. At 3 p.m. today, the student has 15 minutes free.
+Suppose it’s 3 p.m. and a lab report is due at 9 a.m. tomorrow. The report will take about an hour, but the student has only 15 minutes before class.
 
-- **Structured Planner** suggests raising the report’s priority and offers a 7 a.m. reminder. The student can move the reminder to 8 a.m. if that fits their routine.
-- **Flexible Adapter** excludes the full report from tasks that fit the 15-minute break. If the student chooses **Suggest steps**, the first suggested step must fit those 15 minutes. For example, they could organize their results for 15 minutes and spend the remaining 45 minutes drafting and reviewing the report.
+- In **Structured Planner**, the report is due soon enough for a priority suggestion. The app also offers a 7 a.m. reminder. The student could move it to 8 a.m. if the report is ready and all they need to do is submit it.
+- In **Flexible Adapter**, the full report won’t fit the break. The student can choose **Suggest steps** to find a smaller piece of work. One possible plan is to spend 15 minutes organizing results now and the remaining 45 minutes writing and checking the report later.
 
-These are examples of expected behavior. The morning and afternoon preferences are design assumptions that users can override.
+## Where Gemini comes in
 
-## How users control recommendations
+We use local rules to compare deadlines, priorities and available time. Gemini helps with a different question that comes up once a student has picked an assignment. What are the steps involved in getting it done?
 
-Local rules handle priority, reminders and time matching. Selecting **Suggest steps** requests a checklist for one task. When Gemini is configured, the server sends the selected task’s title, duration, deadline, profile and either priority or available minutes. The planner prompt emphasizes urgency. The adapter prompt limits the first step to the available time.
+When the student requests a breakdown, Gemini gets the selected task’s details and the chosen profile. For a planner, it considers the deadline and priority. For an adapter, the first step has to fit the available time. If Gemini is unavailable or the suggested times don’t add up, the app generates a checklist using local rules. The student can see which one produced the suggestion.
 
-If Gemini is unavailable or the proposed durations are invalid, local rules provide a checklist. Each proposed checklist shows its source and a short explanation.
-
-- **Accept** attaches the checklist to the task.
-- **Modify** lets the user change the step names and durations while keeping the original total.
-- **Reject** dismisses the proposal and leaves the task intact.
-
-Users can also remove an accepted checklist. Completing all steps counts as one completed task in the daily summary. The suggestion history records the user’s decisions.
+The student can accept the checklist, edit the steps and redistribute the minutes, or reject it. They can also remove a checklist later. Finishing all the steps counts as one completed assignment in the daily summary.
