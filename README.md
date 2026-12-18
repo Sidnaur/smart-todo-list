@@ -1,4 +1,6 @@
-# elective 1 PIT
+# Smart To-Do List
+
+Elective 1 PIT project
 
 [User modeling and feature choices](USER-MODELING.md) · [Gemini setup](GEMINI-SETUP.md)
 
@@ -48,7 +50,7 @@ That made us think about how much influence a simple label can have. We wanted u
 
 ### 4. What helped users stay in control, and what got in the way?
 
-**Modify** gave us a way to keep the useful part of a suggestion. For example, someone might want a reminder for a report but prefer it one hour before submission instead of two. With a Gemini checklist, they can rename a step or move minutes from one step to another. They can also reject the whole suggestion and keep the original task.
+The app has separate ways to adjust its suggestions. For a deadline reminder, the student can change the suggested reminder interval or reject it. For a Gemini task breakdown, they can rename steps, redistribute the minutes while keeping the total duration, or reject the checklist and keep the original task. These choices let users adapt suggestions instead of having them applied automatically.
 
 One issue we found during testing was that checking off an unrelated task cleared a checklist we were still reviewing. That meant losing a draft without choosing to reject it. We’d like to keep the draft open when the user works on another task.
 
