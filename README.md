@@ -59,3 +59,25 @@ One issue we found during testing was that checking off an unrelated task cleare
 We can enter a deadline and a time estimate, but those two details leave out a lot. A group presentation might be due tomorrow, for example, and we might still be waiting for a classmate to send their part. A suggestion to finish the slides right away would be difficult to follow.
 
 For us, staying in control means being able to use the parts of a plan that make sense, change our minds and come back to the rest later. That matters even when Gemini gives a reasonable answer on the first try. The student knows what’s happening in their group and has to decide what they can actually do next.
+
+
+
+### Documentation (photos):
+<img width="1599" height="760" alt="Screenshot 2026-12-19 222850" src="https://github.com/user-attachments/assets/657676ec-20d3-40cc-9a19-b86d1665cf12" />
+<img width="1599" height="762" alt="Screenshot 2026-12-19 222838" src="https://github.com/user-attachments/assets/535b7657-90d0-4de0-9e2a-56f61bab897c" />
+<img width="1599" height="763" alt="Screenshot 2026-12-19 222805" src="https://github.com/user-attachments/assets/582bc107-c71e-4698-845e-6ae9c36023ef" />
+<img width="1599" height="762" alt="Screenshot 2026-12-19 222748" src="https://github.com/user-attachments/assets/7c839768-8041-40e2-8337-f426b9d16008" />
+<img width="1599" height="762" alt="Screenshot 2026-12-19 222640" src="https://github.com/user-attachments/assets/0fdabba6-a076-494a-b2ef-20473129e69f" />
+<img width="1599" height="765" alt="Screenshot 2026-12-19 222617" src="https://github.com/user-attachments/assets/e40833f1-a904-4586-b36d-8d29f05d729b" />
+<img width="1599" height="763" alt="Screenshot 2026-12-19 222527" src="https://github.com/user-attachments/assets/dbe37fdd-bee6-4cb1-97b8-4393c1dac69d" />
+<img width="1599" height="762" alt="Screenshot 2026-12-19 222436" src="https://github.com/user-attachments/assets/6f755a7f-2444-439d-afc9-b3c44bdf6c79" />
+
+
+
+
+
+
+
+
+
+
